@@ -179,7 +179,7 @@ async function fetchVocabFlashcards(courseName, unitName) {
     .filter((card) => card.english && card.chinese);
 }
 
-// 片語快閃卡：片語 ↔ 中文意思，背面另附例句（把正確答案填回挖空處）與例句中譯。
+// 片語快閃卡／片語一覽：片語 ↔ 中文意思，另附例句（把正確答案填回挖空處）、例句中譯與所屬單字。
 // 該 Level 沒有片語清單時回傳空陣列。
 async function fetchPhraseFlashcards(courseName, unitName) {
   const level = getEnglishLevel(courseName);
@@ -198,6 +198,7 @@ async function fetchPhraseFlashcards(courseName, unitName) {
         sentence: get(PHRASE_COL.QUESTION),
         sentenceAnswer: get(PHRASE_COL.ANSWER),
         translation: get(PHRASE_COL.TRANSLATION),
+        word: get(PHRASE_COL.WORD), // 所屬單字（片語一覽顯示用）
       };
     })
     .filter((card) => card.english && card.chinese);

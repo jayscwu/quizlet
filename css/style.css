@@ -1011,11 +1011,30 @@ main {
 .btn-wordlist {
   background: #7c4dff;
   color: #fff;
-  grid-column: 1 / -1; /* 單元卡片上獨占一整列 */
 }
 
 .btn-wordlist:hover {
   background: #6536e6;
+}
+
+/* 沒有片語一覽可並排時，單字一覽獨占一整列 */
+.btn-full {
+  grid-column: 1 / -1;
+}
+
+.btn-phraselist {
+  background: #00897b;
+  color: #fff;
+}
+
+.btn-phraselist:hover {
+  background: #00695c;
+}
+
+/* 片語一覽：例句中譯 */
+.pl-translation {
+  margin: 0.35rem 0 0 2.3rem;
+  color: var(--muted);
 }
 
 .wl-toolbar {
