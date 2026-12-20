@@ -368,6 +368,34 @@ main {
   color: var(--danger);
 }
 
+/* 片語填空題的提示、作答後的題目中譯 */
+.hint-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.hint-text {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.translation-text {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--bg);
+  border-left: 3px solid var(--primary);
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.hint-row [hidden],
+.translation-text[hidden] {
+  display: none;
+}
+
 /* 測驗設定畫面 */
 .setup-card {
   background: var(--surface);

@@ -1,5 +1,6 @@
+// 忽略大小寫、頭尾空白、字與字之間多打的空白，並把彎引號當成直引號（片語常有 sb's）。
 function normalizeSpelling(str) {
-  return str.trim().toLowerCase();
+  return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[\u2018\u2019]/g, "'");
 }
 
 function renderSpelling(container, items, context) {
@@ -29,7 +30,16 @@ function renderSpelling(container, items, context) {
           />
           <button type="submit" class="btn btn-primary">送出</button>
         </form>
+        ${
+          item.hint
+            ? `<div class="hint-row">
+                <button type="button" class="control-btn" id="hint-btn">💡 提示</button>
+                <span class="hint-text" id="hint-text" hidden>${escapeHtml(item.hint)}</span>
+              </div>`
+            : ''
+        }
         <p class="spelling-feedback" id="spelling-feedback" hidden></p>
+        <p class="translation-text" id="translation-text" hidden></p>
         <div class="question-footer">
           <span class="score-badge">目前得分：${score} / ${pos}</span>
           <button class="control-btn" id="next-btn" style="display:none;">
@@ -42,6 +52,15 @@ function renderSpelling(container, items, context) {
     const form = container.querySelector('#spelling-form');
     const input = container.querySelector('#spelling-input');
     input.focus();
+
+    const hintBtn = container.querySelector('#hint-btn');
+    if (hintBtn) {
+      hintBtn.addEventListener('click', () => {
+        container.querySelector('#hint-text').hidden = false;
+        hintBtn.hidden = true;
+        input.focus();
+      });
+    }
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -84,6 +103,7 @@ function renderSpelling(container, items, context) {
       });
     }
 
+    showTranslation(container, item);
     container.querySelector('.score-badge').textContent = `目前得分：${score} / ${pos + 1}`;
     container.querySelector('#next-btn').style.display = 'inline-flex';
   }
@@ -118,7 +138,7 @@ function renderSpelling(container, items, context) {
 
     container.innerHTML = `
       <div class="result-card">
-        <div>拼字測驗完成！</div>
+        <div>${context.quizTypeLabel && context.quizTypeLabel.includes('填空') ? '填空題' : '拼字測驗'}完成！</div>
         <div class="result-score">${score} / ${items.length}（${percent}%）</div>
         <div class="controls-row">
           <button class="control-btn" id="retry-btn">🔁 重新測驗</button>

@@ -57,19 +57,38 @@ function renderWrongGroups(app, groups, user) {
   `;
 
   app.querySelectorAll('[data-group-index]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const group = groups[Number(btn.dataset.groupIndex)];
-      startWrongbookRetest(app, group, user);
+      btn.disabled = true;
+      await startWrongbookRetest(app, group, user);
     });
   });
 }
 
-function startWrongbookRetest(app, group, user) {
-  const items = group.items.map((item) => ({
-    question: item.question,
-    answer: item.answer,
-    options: item.options.length ? item.options : [item.answer],
-  }));
+// 錯題紀錄沒有存片語的中文提示與題目中譯，片語題重測時再從片語清單依題目找回來；
+// 找不到（例如題庫改過）就照常重測，只是沒有提示/中譯。
+async function loadPhraseExtras(group) {
+  if (!group.quizType.startsWith('片語')) return new Map();
+  try {
+    const phraseItems = await fetchPhraseItems(group.course, group.unit);
+    return new Map(phraseItems.map((p) => [p.question, p]));
+  } catch (err) {
+    return new Map();
+  }
+}
+
+async function startWrongbookRetest(app, group, user) {
+  const extras = await loadPhraseExtras(group);
+  const items = group.items.map((item) => {
+    const extra = extras.get(item.question) || {};
+    return {
+      question: item.question,
+      answer: item.answer,
+      options: item.options.length ? item.options : [item.answer],
+      hint: extra.hint || '',
+      translation: extra.translation || '',
+    };
+  });
 
   const context = {
     user,
@@ -80,7 +99,7 @@ function startWrongbookRetest(app, group, user) {
     trackWrongQuestions: true,
   };
 
-  if (group.quizType.includes('拼字')) {
+  if (group.quizType.includes('拼字') || group.quizType.includes('填空')) {
     renderSpelling(app, items, context);
   } else {
     renderTest(app, items, context);

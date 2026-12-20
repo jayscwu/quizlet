@@ -34,6 +34,11 @@ async function initHomePage(user) {
       (level) => `
       <a class="home-link" href="https://docs.google.com/spreadsheets/d/${level.vocabSheetId}/edit" target="_blank" rel="noopener">📖 ${escapeHtml(level.courseName)} 單字</a>
       <a class="home-link" href="https://docs.google.com/spreadsheets/d/${level.sentenceSheetId}/edit" target="_blank" rel="noopener">📝 ${escapeHtml(level.courseName)} 例句</a>
+      ${
+        level.phraseSheetId
+          ? `<a class="home-link" href="https://docs.google.com/spreadsheets/d/${level.phraseSheetId}/edit" target="_blank" rel="noopener">🧩 ${escapeHtml(level.courseName)} 片語</a>`
+          : ''
+      }
     `
     ).join('');
   }
@@ -143,11 +148,13 @@ async function initHomePage(user) {
     card.dataset.subject = unit.subjectName;
     card.dataset.course = unit.courseName;
     card.dataset.searchText = `${unit.subjectName} ${unit.courseName} ${unit.unitName}`.toLowerCase();
+    const quizHref = `quiz.html?subject=${encodeURIComponent(unit.subjectName)}&course=${encodeURIComponent(unit.courseName)}&unit=${encodeURIComponent(unit.unitName)}`;
     card.innerHTML = `
       <p class="unit-tag">${escapeHtml(unit.subjectName)} &gt; ${escapeHtml(unit.courseName)}</p>
       <h2>${escapeHtml(unit.unitName)}</h2>
       <div class="deck-actions">
-        <a class="btn btn-primary" href="quiz.html?subject=${encodeURIComponent(unit.subjectName)}&course=${encodeURIComponent(unit.courseName)}&unit=${encodeURIComponent(unit.unitName)}">📝 開始測驗</a>
+        <a class="btn btn-primary" href="${quizHref}">📝 開始測驗</a>
+        ${unit.isEnglish ? `<a class="btn btn-primary" href="${quizHref}&mode=phrase">🧩 片語測驗</a>` : ''}
         ${
           isAdmin && !unit.isEnglish
             ? `<a class="btn btn-secondary" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(unit.sheetId)}/edit" target="_blank" rel="noopener">✏️ 編輯題庫</a>`

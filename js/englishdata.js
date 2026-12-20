@@ -5,7 +5,7 @@
 const ENGLISH_SUBJECT_NAME = '英文';
 
 const ENGLISH_LEVELS = [
-  { courseName: 'Level 1', vocabSheetId: ENGLISH_VOCAB_SHEET_ID, sentenceSheetId: ENGLISH_SENTENCE_SHEET_ID },
+  { courseName: 'Level 1', vocabSheetId: ENGLISH_VOCAB_SHEET_ID, sentenceSheetId: ENGLISH_SENTENCE_SHEET_ID, phraseSheetId: ENGLISH_PHRASE_SHEET_ID },
   { courseName: 'Level 2', vocabSheetId: ENGLISH_LEVEL2_VOCAB_SHEET_ID, sentenceSheetId: ENGLISH_LEVEL2_SENTENCE_SHEET_ID },
   { courseName: '七上英文', vocabSheetId: ENGLISH_G7A_VOCAB_SHEET_ID, sentenceSheetId: ENGLISH_G7A_SENTENCE_SHEET_ID },
 ];
@@ -14,6 +14,8 @@ const ENGLISH_LEVELS = [
 const VOCAB_COL = { UNIT: 0, WORD: 2, MEANING: 3, CONFUSE1: 4, CONFUSE2: 5, CONFUSE3: 6 };
 // 例句清單欄位順序：資料項次, 單元, ...(略)..., 測驗挖空句, 正確解答, 錯誤選項1, 錯誤選項2, 錯誤選項3
 const SENTENCE_COL = { UNIT: 1, BLANK: 11, ANSWER: 12, WRONG1: 13, WRONG2: 14, WRONG3: 15 };
+// 片語清單欄位順序：項次, 單元, 單元內項次, 頁碼, 單字, 片語, 中文意思, 英文題目, 正確答案, 誘答選項1~3, 題目中譯
+const PHRASE_COL = { UNIT: 1, MEANING: 6, QUESTION: 7, ANSWER: 8, WRONG1: 9, WRONG2: 10, WRONG3: 11, TRANSLATION: 12 };
 
 const csvRowsCache = new Map();
 
@@ -110,6 +112,38 @@ async function fetchSentenceItems(courseName, unitName) {
         (v) => (v || '').trim()
       );
       return { question, answer, options: uniqueOptions(answer, distractors) };
+    })
+    .filter((item) => item.question && item.answer);
+}
+
+function unitNumber(unitName) {
+  const m = (unitName || '').match(/\d+/);
+  return m ? parseInt(m[0], 10) : NaN;
+}
+
+// 片語測驗：挖空的英文題目，選項為正確答案 + 3 個誘答選項；另外帶出
+// 片語的中文意思（填空題的提示）與整句的題目中譯（作答後顯示）。
+// 片語清單的單元寫「Unit 1」、單字清單寫「Unit 01」，所以依單元數字比對。
+// 該 Level 沒有片語清單時回傳空陣列（頁面會顯示「尚無片語題目」）。
+async function fetchPhraseItems(courseName, unitName) {
+  const level = getEnglishLevel(courseName);
+  if (!level) throw new Error(`找不到課程「${courseName}」對應的英文資料來源`);
+  if (!level.phraseSheetId) return [];
+
+  const target = unitNumber(unitName);
+  const rows = await getCsvRowsCached(level.phraseSheetId);
+  return rows
+    .filter((row) => unitNumber(row[PHRASE_COL.UNIT]) === target)
+    .map((row) => {
+      const get = (col) => (row[col] || '').trim();
+      const answer = get(PHRASE_COL.ANSWER);
+      return {
+        question: get(PHRASE_COL.QUESTION),
+        answer,
+        options: uniqueOptions(answer, [get(PHRASE_COL.WRONG1), get(PHRASE_COL.WRONG2), get(PHRASE_COL.WRONG3)]),
+        hint: get(PHRASE_COL.MEANING), // 只給中文意思，不給片語本身（會直接洩漏答案）
+        translation: get(PHRASE_COL.TRANSLATION),
+      };
     })
     .filter((item) => item.question && item.answer);
 }

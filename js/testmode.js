@@ -1,3 +1,11 @@
+// 作答後顯示題目中譯（片語測驗才有這個欄位，其他題型沒有就不顯示）。
+function showTranslation(container, item) {
+  const el = container.querySelector('#translation-text');
+  if (!el || !item.translation) return;
+  el.textContent = `中譯：${item.translation}`;
+  el.hidden = false;
+}
+
 function renderTest(container, items, context) {
   const order = shuffle(items.map((_, i) => i));
   let pos = 0;
@@ -15,6 +23,7 @@ function renderTest(container, items, context) {
         <div class="progress">第 ${pos + 1} / ${items.length} 題</div>
         <div class="question-text">${renderBlankQuestion(item.question)}</div>
         <div class="options-list" id="options-list"></div>
+        <p class="translation-text" id="translation-text" hidden></p>
         <div class="question-footer">
           <span class="score-badge">目前得分：${score} / ${pos}</span>
           <button class="control-btn" id="next-btn" style="display:none;">
@@ -61,6 +70,7 @@ function renderTest(container, items, context) {
       if (b.textContent === item.answer) b.classList.add('correct');
     });
 
+    showTranslation(container, item);
     container.querySelector('.score-badge').textContent = `目前得分：${score} / ${pos + 1}`;
     container.querySelector('#next-btn').style.display = 'inline-flex';
   }

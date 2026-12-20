@@ -9,6 +9,8 @@ const QUIZ_LOG_SHEET_ID = '1-YrGjnaokvKE6ojkKtq96-sgOq0Fs98j73S5jisq4x0';
 // 不再透過目錄 Sheet 手動列出（見 js/englishdata.js）。
 const ENGLISH_VOCAB_SHEET_ID = '1jTd8i6JGebtsh6eZHyIxoKUpj4_Un2p4';
 const ENGLISH_SENTENCE_SHEET_ID = '1PoixQ8WrFEtN00yn5OFt5hRHkXxTWZLo';
+// Level 1 片語清單（Unit 1~40，單元欄寫「Unit 1」不補零，網站依數字對應到「Unit 01」）。
+const ENGLISH_PHRASE_SHEET_ID = '1giJFHLAm1Ybv1DzWe02Pff03SLqrshL7rGarvgUJads';
 
 // 英文 Level 2（Unit 01~40），跟 Level 1 一樣自動偵測單元。
 const ENGLISH_LEVEL2_VOCAB_SHEET_ID = '15lIYuNdemmm8s9HhM0I6NUzwXGd_SZCZ';
