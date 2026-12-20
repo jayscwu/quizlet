@@ -15,6 +15,8 @@ const ENGLISH_PHRASE_SHEET_ID = '1giJFHLAm1Ybv1DzWe02Pff03SLqrshL7rGarvgUJads';
 // 英文 Level 2（Unit 01~40），跟 Level 1 一樣自動偵測單元。
 const ENGLISH_LEVEL2_VOCAB_SHEET_ID = '15lIYuNdemmm8s9HhM0I6NUzwXGd_SZCZ';
 const ENGLISH_LEVEL2_SENTENCE_SHEET_ID = '177PIfpj37mqK0N6b25wrqIs0nQWc8snd';
+// Level 2 片語清單（格式同 Level 1 片語清單，單元欄寫「Unit 1」不補零）。
+const ENGLISH_LEVEL2_PHRASE_SHEET_ID = '1YqKE2wV0zSM80N99kjHjVwBtgPWdlXu3audIJf47Iy4';
 
 // 英文 七上（課本單元），跟 Level 1/2 一樣自動偵測單元。
 const ENGLISH_G7A_VOCAB_SHEET_ID = '1Ygt1tmCiSu5pK0f8oz-WhNYLAvDjgqlTFv_KKjts0V0';
