@@ -25,47 +25,7 @@ function saveFlashcardSettings(settings) {
   localStorage.setItem(FLASHCARD_SETTINGS_KEY, JSON.stringify(settings));
 }
 
-// ---- 發音（瀏覽器內建語音） ----
-const speechSupported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-let englishVoice = null;
-
-function pickEnglishVoice() {
-  if (!speechSupported) return;
-  const voices = window.speechSynthesis.getVoices();
-  englishVoice =
-    voices.find((v) => v.lang === 'en-US' && /Google|Microsoft|Samantha/i.test(v.name)) ||
-    voices.find((v) => v.lang === 'en-US') ||
-    voices.find((v) => v.lang && v.lang.startsWith('en')) ||
-    null;
-}
-
-if (speechSupported) {
-  pickEnglishVoice();
-  window.speechSynthesis.addEventListener('voiceschanged', pickEnglishVoice);
-}
-
-function speakEnglish(text) {
-  if (!speechSupported || !text) return;
-  // 片語裡的「be/feel at home」「become of...」念起來不自然，先整理一下再念。
-  const spoken = text.replace(/\//g, ', ').replace(/\.{2,}|…/g, ' ').replace(/_{3,}/g, ' ');
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(spoken);
-  utterance.lang = 'en-US';
-  utterance.rate = 0.9;
-  if (englishVoice) utterance.voice = englishVoice;
-  window.speechSynthesis.speak(utterance);
-}
-
-// 把例句挖空處填回正確答案，答案以粗體標示。
-function renderFilledSentence(sentence, answer) {
-  const safe = escapeHtml(sentence);
-  if (!/_{3,}/.test(sentence)) return safe;
-  return safe.replace(/_{3,}/, `<strong class="fc-answer">${escapeHtml(answer)}</strong>`);
-}
-
-function filledSentenceText(sentence, answer) {
-  return sentence.replace(/_{3,}/, answer);
-}
+// 發音（speakEnglish）見 js/speech.js；例句填回（renderFilledSentence）見 js/englishdata.js。
 
 async function initFlashcardPage() {
   const params = new URLSearchParams(location.search);

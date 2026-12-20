@@ -160,6 +160,7 @@ async function initHomePage(user) {
         ${unit.isEnglish && unit.hasPhrases ? `<a class="btn btn-primary" href="${quizHref}&mode=phrase">🧩 片語測驗</a>` : ''}
         ${unit.isEnglish ? `<a class="btn btn-flashcard" href="${flashcardHref}&type=vocab">🃏 單字快閃卡</a>` : ''}
         ${unit.isEnglish && unit.hasPhrases ? `<a class="btn btn-flashcard" href="${flashcardHref}&type=phrase">🎴 片語快閃卡</a>` : ''}
+        ${unit.isEnglish ? `<a class="btn btn-wordlist" href="wordlist.html?${unitQuery}">📋 單字一覽</a>` : ''}
         ${
           isAdmin && !unit.isEnglish
             ? `<a class="btn btn-secondary" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(unit.sheetId)}/edit" target="_blank" rel="noopener">✏️ 編輯題庫</a>`

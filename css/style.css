@@ -1006,3 +1006,285 @@ main {
     text-align: center;
   }
 }
+
+/* ===== 單字一覽 ===== */
+.btn-wordlist {
+  background: #7c4dff;
+  color: #fff;
+  grid-column: 1 / -1; /* 單元卡片上獨占一整列 */
+}
+
+.btn-wordlist:hover {
+  background: #6536e6;
+}
+
+.wl-toolbar {
+  position: sticky;
+  top: var(--wl-sticky-top, 4.5rem); /* 接在固定的 site-header 下方，實際高度由 js/wordlist.js 量測 */
+  z-index: 5;
+  background: var(--bg);
+  padding: 0.25rem 0 0.75rem;
+}
+
+.wl-search {
+  margin-bottom: 0.6rem;
+}
+
+.wl-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.wl-toolbar-row .control-btn {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.wl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.wl-list [hidden],
+.wl-other [hidden],
+.wl-other[hidden] {
+  display: none !important;
+}
+
+.wl-item + .wl-item {
+  border-top: 1px solid var(--border);
+}
+
+.wl-item.open {
+  background: rgba(67, 97, 238, 0.04);
+}
+
+.wl-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+}
+
+.wl-speak {
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  font-size: 0.95rem;
+}
+
+.wl-summary {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) minmax(0, 1fr) 1.2rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.4rem;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wl-order {
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.wl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  min-width: 0;
+}
+
+.wl-word {
+  font-size: 1.15rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.wl-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.wl-pos {
+  font-style: italic;
+}
+
+.wl-meaning {
+  overflow-wrap: anywhere;
+}
+
+.wl-chevron {
+  color: var(--muted);
+  transition: transform 0.15s ease;
+  text-align: center;
+}
+
+.wl-item.open .wl-chevron {
+  transform: rotate(180deg);
+}
+
+.wl-details {
+  padding: 0.25rem 1.25rem 1rem 3.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.wl-section-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.3rem;
+}
+
+.wl-translation {
+  margin: 0;
+}
+
+.wl-examples,
+.wl-phrases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.wl-examples li,
+.wl-phrases li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.wl-examples li > span {
+  padding-top: 0.25rem;
+}
+
+.wl-examples .wl-speak,
+.wl-phrases .wl-speak,
+.wl-derived-head .wl-speak {
+  width: 1.8rem;
+  height: 1.8rem;
+  font-size: 0.8rem;
+}
+
+.wl-phrases li {
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 0.6rem;
+}
+
+.wl-phrase-en {
+  font-weight: 600;
+}
+
+.wl-phrase-zh,
+.wl-derived-zh {
+  color: var(--muted);
+}
+
+.wl-derived + .wl-derived {
+  margin-top: 0.6rem;
+}
+
+.wl-derived-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+}
+
+.wl-derived-word {
+  font-weight: 600;
+}
+
+.wl-derived .wl-examples {
+  margin: 0.35rem 0 0 2.3rem;
+}
+
+.wl-none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.wl-other {
+  margin-top: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.25rem;
+}
+
+.wl-other h2 {
+  font-size: 1rem;
+  margin: 0 0 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .wl-row {
+    align-items: flex-start;
+    padding-left: 0.6rem;
+  }
+
+  .wl-row > .wl-speak {
+    margin-top: 0.45rem;
+  }
+
+  .wl-summary {
+    grid-template-columns: minmax(0, 1fr) 1.2rem;
+    grid-template-areas:
+      "head chevron"
+      "meaning chevron";
+    gap: 0.15rem 0.5rem;
+  }
+
+  .wl-order {
+    display: none;
+  }
+
+  .wl-head {
+    grid-area: head;
+  }
+
+  .wl-meaning {
+    grid-area: meaning;
+    font-size: 0.95rem;
+  }
+
+  .wl-chevron {
+    grid-area: chevron;
+  }
+
+  .wl-details {
+    padding: 0.25rem 0.9rem 1rem 1rem;
+  }
+
+  .wl-derived .wl-examples {
+    margin-left: 0;
+  }
+}

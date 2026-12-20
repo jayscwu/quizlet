@@ -12,10 +12,14 @@ const ENGLISH_LEVELS = [
 
 // 單字清單欄位順序：單元, 項次, 目標單字, 精簡中文釋義, 混淆單字1, 混淆單字2, 混淆單字3
 const VOCAB_COL = { UNIT: 0, ORDER: 1, WORD: 2, MEANING: 3, CONFUSE1: 4, CONFUSE2: 5, CONFUSE3: 6 };
-// 例句清單欄位順序：資料項次, 單元, ...(略)..., 測驗挖空句, 正確解答, 錯誤選項1, 錯誤選項2, 錯誤選項3
-const SENTENCE_COL = { UNIT: 1, BLANK: 11, ANSWER: 12, WRONG1: 13, WRONG2: 14, WRONG3: 15 };
+// 例句清單欄位順序：資料項次, 單元, 目標單字項次, 目標單字, 學習單字項次, 學習單字, 音標, 詞性, 單字翻譯,
+// 例句編號, 英文例句, 測驗挖空句, 正確解答, 錯誤選項1, 錯誤選項2, 錯誤選項3
+const SENTENCE_COL = {
+  UNIT: 1, TARGET_ORDER: 2, LEARN_ORDER: 4, LEARN_WORD: 5, PHONETIC: 6, POS: 7, TRANSLATION: 8,
+  SENTENCE: 10, BLANK: 11, ANSWER: 12, WRONG1: 13, WRONG2: 14, WRONG3: 15,
+};
 // 片語清單欄位順序：項次, 單元, 單元內項次, 頁碼, 單字, 片語, 中文意思, 英文題目, 正確答案, 誘答選項1~3, 題目中譯
-const PHRASE_COL = { ORDER: 0, UNIT: 1, PHRASE: 5, MEANING: 6, QUESTION: 7, ANSWER: 8, WRONG1: 9, WRONG2: 10, WRONG3: 11, TRANSLATION: 12 };
+const PHRASE_COL = { ORDER: 0, UNIT: 1, WORD: 4, PHRASE: 5, MEANING: 6, QUESTION: 7, ANSWER: 8, WRONG1: 9, WRONG2: 10, WRONG3: 11, TRANSLATION: 12 };
 
 const csvRowsCache = new Map();
 
@@ -197,4 +201,110 @@ async function fetchPhraseFlashcards(courseName, unitName) {
       };
     })
     .filter((card) => card.english && card.chinese);
+}
+
+// 把例句挖空處填回正確答案，答案以粗體標示（快閃卡、單字一覽共用）。
+function renderFilledSentence(sentence, answer) {
+  const safe = escapeHtml(sentence);
+  if (!/_{3,}/.test(sentence)) return safe;
+  return safe.replace(/_{3,}/, `<strong class="fc-answer">${escapeHtml(answer)}</strong>`);
+}
+
+function filledSentenceText(sentence, answer) {
+  return sentence.replace(/_{3,}/, answer);
+}
+
+// 單字一覽：把單字清單、例句清單、片語清單合併成一個單元的完整單字資料。
+// - 單字清單提供英文、精簡中文釋義、項次。
+// - 例句清單用「目標單字項次」對回單字；同一個目標單字底下依「學習單字項次」分組，
+//   跟目標單字同字的那組是主詞條（提供音標、詞性、單字翻譯），其他組是衍生/相關單字（例如 a 底下的 an）。
+// - 片語清單用「單字」欄比對目標單字或衍生字；同單元內對不到任何單字的片語放到 otherPhrases。
+// 回傳 { words: [...], otherPhrases: [...] }。
+async function fetchVocabOverview(courseName, unitName) {
+  const level = getEnglishLevel(courseName);
+  if (!level) throw new Error(`找不到課程「${courseName}」對應的英文資料來源`);
+
+  const [vocabRows, sentenceRows, phraseRows] = await Promise.all([
+    getCsvRowsCached(level.vocabSheetId),
+    getCsvRowsCached(level.sentenceSheetId),
+    level.phraseSheetId ? getCsvRowsCached(level.phraseSheetId) : Promise.resolve([]),
+  ]);
+  const get = (row, col) => (row[col] || '').trim();
+  const norm = (s) => s.trim().toLowerCase();
+
+  // 目標單字項次 -> 學習單字項次 -> { 學習單字, 音標, 詞性, 翻譯, 例句[] }（保持資料出現順序）
+  const groupsByOrder = new Map();
+  sentenceRows
+    .filter((row) => get(row, SENTENCE_COL.UNIT) === unitName)
+    .forEach((row) => {
+      const targetOrder = get(row, SENTENCE_COL.TARGET_ORDER);
+      const learnWord = get(row, SENTENCE_COL.LEARN_WORD);
+      if (!targetOrder || !learnWord) return;
+      if (!groupsByOrder.has(targetOrder)) groupsByOrder.set(targetOrder, new Map());
+      const groups = groupsByOrder.get(targetOrder);
+      const learnKey = get(row, SENTENCE_COL.LEARN_ORDER) || norm(learnWord);
+      if (!groups.has(learnKey)) {
+        groups.set(learnKey, {
+          word: learnWord,
+          phonetic: get(row, SENTENCE_COL.PHONETIC),
+          pos: get(row, SENTENCE_COL.POS),
+          translation: get(row, SENTENCE_COL.TRANSLATION),
+          examples: [],
+        });
+      }
+      const blank = get(row, SENTENCE_COL.BLANK);
+      const answer = get(row, SENTENCE_COL.ANSWER);
+      const full = get(row, SENTENCE_COL.SENTENCE) || (blank ? filledSentenceText(blank, answer) : '');
+      if (full) groups.get(learnKey).examples.push({ text: full, blank, answer });
+    });
+
+  const unitVocab = sortByOrderColumn(
+    vocabRows.filter((row) => get(row, VOCAB_COL.UNIT) === unitName),
+    VOCAB_COL.ORDER
+  );
+
+  const words = unitVocab
+    .map((row) => {
+      const order = get(row, VOCAB_COL.ORDER);
+      const word = get(row, VOCAB_COL.WORD);
+      const groups = Array.from((groupsByOrder.get(order) || new Map()).values());
+      // 主詞條：學習單字跟目標單字相同（忽略大小寫）的那組；找不到就用第一組。
+      let mainIndex = groups.findIndex((g) => norm(g.word) === norm(word));
+      if (mainIndex === -1) mainIndex = 0;
+      const main = groups[mainIndex] || { phonetic: '', pos: '', translation: '', examples: [] };
+      return {
+        order,
+        word,
+        meaning: get(row, VOCAB_COL.MEANING),
+        phonetic: main.phonetic,
+        pos: main.pos,
+        translation: main.translation,
+        examples: main.examples,
+        derived: groups.filter((_, i) => i !== mainIndex),
+        phrases: [],
+      };
+    })
+    .filter((entry) => entry.word);
+
+  // 片語：同單元（依數字比對，片語清單寫「Unit 1」）裡，「單字」欄對到目標單字或衍生字就掛在該單字底下。
+  const target = unitNumber(unitName);
+  const wordIndexByText = new Map();
+  words.forEach((entry, i) => {
+    [entry.word, ...entry.derived.map((d) => d.word)].forEach((w) => {
+      if (!wordIndexByText.has(norm(w))) wordIndexByText.set(norm(w), i);
+    });
+  });
+  const otherPhrases = [];
+  sortByOrderColumn(
+    phraseRows.filter((row) => unitNumber(row[PHRASE_COL.UNIT]) === target),
+    PHRASE_COL.ORDER
+  ).forEach((row) => {
+    const phrase = { phrase: get(row, PHRASE_COL.PHRASE), meaning: get(row, PHRASE_COL.MEANING), word: get(row, PHRASE_COL.WORD) };
+    if (!phrase.phrase) return;
+    const index = wordIndexByText.get(norm(phrase.word));
+    if (index === undefined) otherPhrases.push(phrase);
+    else words[index].phrases.push(phrase);
+  });
+
+  return { words, otherPhrases };
 }
