@@ -11,11 +11,11 @@ const ENGLISH_LEVELS = [
 ];
 
 // 單字清單欄位順序：單元, 項次, 目標單字, 精簡中文釋義, 混淆單字1, 混淆單字2, 混淆單字3
-const VOCAB_COL = { UNIT: 0, WORD: 2, MEANING: 3, CONFUSE1: 4, CONFUSE2: 5, CONFUSE3: 6 };
+const VOCAB_COL = { UNIT: 0, ORDER: 1, WORD: 2, MEANING: 3, CONFUSE1: 4, CONFUSE2: 5, CONFUSE3: 6 };
 // 例句清單欄位順序：資料項次, 單元, ...(略)..., 測驗挖空句, 正確解答, 錯誤選項1, 錯誤選項2, 錯誤選項3
 const SENTENCE_COL = { UNIT: 1, BLANK: 11, ANSWER: 12, WRONG1: 13, WRONG2: 14, WRONG3: 15 };
 // 片語清單欄位順序：項次, 單元, 單元內項次, 頁碼, 單字, 片語, 中文意思, 英文題目, 正確答案, 誘答選項1~3, 題目中譯
-const PHRASE_COL = { UNIT: 1, MEANING: 6, QUESTION: 7, ANSWER: 8, WRONG1: 9, WRONG2: 10, WRONG3: 11, TRANSLATION: 12 };
+const PHRASE_COL = { ORDER: 0, UNIT: 1, PHRASE: 5, MEANING: 6, QUESTION: 7, ANSWER: 8, WRONG1: 9, WRONG2: 10, WRONG3: 11, TRANSLATION: 12 };
 
 const csvRowsCache = new Map();
 
@@ -69,7 +69,7 @@ async function fetchEnglishCourses() {
     if (unitNames.length > 0) {
       courses.push({
         name: level.courseName,
-        units: unitNames.map((name) => ({ name, isEnglish: true })),
+        units: unitNames.map((name) => ({ name, isEnglish: true, hasPhrases: !!level.phraseSheetId })),
       });
     }
   }
@@ -146,4 +146,55 @@ async function fetchPhraseItems(courseName, unitName) {
       };
     })
     .filter((item) => item.question && item.answer);
+}
+
+// 依「項次」欄排序（數字比對）；項次空白或非數字的列排在後面，並維持原本的相對順序。
+function sortByOrderColumn(rows, col) {
+  return rows
+    .map((row, index) => ({ row, index, order: parseInt((row[col] || '').trim(), 10) }))
+    .sort((a, b) => {
+      const oa = Number.isNaN(a.order) ? Infinity : a.order;
+      const ob = Number.isNaN(b.order) ? Infinity : b.order;
+      return oa !== ob ? oa - ob : a.index - b.index;
+    })
+    .map((entry) => entry.row);
+}
+
+// 單字快閃卡：英文單字 ↔ 精簡中文釋義，依項次排序。
+async function fetchVocabFlashcards(courseName, unitName) {
+  const level = getEnglishLevel(courseName);
+  if (!level) throw new Error(`找不到課程「${courseName}」對應的英文資料來源`);
+
+  const rows = await getCsvRowsCached(level.vocabSheetId);
+  const unitRows = rows.filter((row) => (row[VOCAB_COL.UNIT] || '').trim() === unitName);
+  return sortByOrderColumn(unitRows, VOCAB_COL.ORDER)
+    .map((row) => ({
+      english: (row[VOCAB_COL.WORD] || '').trim(),
+      chinese: (row[VOCAB_COL.MEANING] || '').trim(),
+    }))
+    .filter((card) => card.english && card.chinese);
+}
+
+// 片語快閃卡：片語 ↔ 中文意思，背面另附例句（把正確答案填回挖空處）與例句中譯。
+// 該 Level 沒有片語清單時回傳空陣列。
+async function fetchPhraseFlashcards(courseName, unitName) {
+  const level = getEnglishLevel(courseName);
+  if (!level) throw new Error(`找不到課程「${courseName}」對應的英文資料來源`);
+  if (!level.phraseSheetId) return [];
+
+  const target = unitNumber(unitName);
+  const rows = await getCsvRowsCached(level.phraseSheetId);
+  const unitRows = rows.filter((row) => unitNumber(row[PHRASE_COL.UNIT]) === target);
+  return sortByOrderColumn(unitRows, PHRASE_COL.ORDER)
+    .map((row) => {
+      const get = (col) => (row[col] || '').trim();
+      return {
+        english: get(PHRASE_COL.PHRASE),
+        chinese: get(PHRASE_COL.MEANING),
+        sentence: get(PHRASE_COL.QUESTION),
+        sentenceAnswer: get(PHRASE_COL.ANSWER),
+        translation: get(PHRASE_COL.TRANSLATION),
+      };
+    })
+    .filter((card) => card.english && card.chinese);
 }

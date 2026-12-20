@@ -187,11 +187,17 @@ main {
   margin: 0;
 }
 
+/* 單元卡片按鈕排成兩欄（英文單元：測驗兩顆一列、快閃卡兩顆一列） */
 .deck-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   margin-top: auto;
-  flex-wrap: wrap;
+}
+
+.deck-actions .btn {
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .btn {
@@ -685,5 +691,318 @@ main {
   .spelling-form .btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+/* ===== 快閃卡 ===== */
+.btn-flashcard {
+  background: #0f9d8a;
+  color: #fff;
+}
+
+.btn-flashcard:hover {
+  background: #0b8070;
+}
+
+.setup-note {
+  color: var(--muted);
+  margin: -0.75rem 0 1.25rem;
+  font-size: 0.9rem;
+}
+
+.fc-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fc-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fc-tally {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.fc-progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: -0.5rem;
+}
+
+.fc-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--success);
+  transition: width 0.25s ease;
+}
+
+.flashcard {
+  perspective: 1200px;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flashcard-inner {
+  display: grid;
+  min-height: 280px;
+  transition: transform 0.45s ease;
+  transform-style: preserve-3d;
+}
+
+.flashcard.no-anim .flashcard-inner {
+  transition: none;
+}
+
+.flashcard.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  grid-area: 1 / 1;
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1rem;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flashcard:focus-visible .flashcard-face {
+  border-color: var(--primary);
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+  border-top: 4px solid #0f9d8a;
+}
+
+.fc-main {
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.fc-main-en {
+  font-size: 2.4rem;
+}
+
+.fc-main-zh {
+  font-size: 1.9rem;
+}
+
+.fc-speak {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+  width: 2.6rem;
+  height: 2.6rem;
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fc-speak:hover {
+  border-color: var(--primary);
+}
+
+.fc-example {
+  width: 100%;
+  text-align: left;
+  border-top: 1px dashed var(--border);
+  padding-top: 0.9rem;
+}
+
+.fc-example-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.fc-example-label .fc-speak {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.9rem;
+}
+
+.fc-example-en {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.fc-answer {
+  color: var(--primary);
+}
+
+.fc-example-zh {
+  margin: 0;
+  color: var(--muted);
+}
+
+.fc-hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: -0.25rem 0 0;
+}
+
+.fc-hint.hidden {
+  visibility: hidden;
+}
+
+.fc-mark-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.fc-mark-row.visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+.fc-mark {
+  justify-content: center;
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  border: 2px solid transparent;
+}
+
+.fc-mark kbd {
+  font-family: inherit;
+  font-size: 0.7rem;
+  opacity: 0.7;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 0.3rem;
+}
+
+.fc-mark-known {
+  background: rgba(43, 182, 115, 0.12);
+  color: var(--success);
+}
+
+.fc-mark-unsure {
+  background: rgba(229, 72, 77, 0.1);
+  color: var(--danger);
+}
+
+.fc-mark-known.selected {
+  background: var(--success);
+  color: #fff;
+}
+
+.fc-mark-unsure.selected {
+  background: var(--danger);
+  color: #fff;
+}
+
+.fc-nav-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.fc-nav-row .control-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.fc-result-stats {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.fc-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 7rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
+.fc-stat span {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.fc-stat-known {
+  background: rgba(43, 182, 115, 0.12);
+  color: var(--success);
+}
+
+.fc-stat-unsure {
+  background: rgba(229, 72, 77, 0.1);
+  color: var(--danger);
+}
+
+.fc-result-actions {
+  margin-top: 1.5rem;
+}
+
+.fc-result-actions a.control-btn {
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .flashcard-inner {
+    min-height: 240px;
+  }
+
+  .flashcard-face {
+    padding: 1.5rem 1rem;
+  }
+
+  .fc-main-en {
+    font-size: 1.9rem;
+  }
+
+  .fc-main-zh {
+    font-size: 1.6rem;
+  }
+
+  .fc-mark kbd {
+    display: none;
+  }
+
+  .fc-nav-row .control-btn {
+    flex: 1;
+  }
+
+  .fc-result-actions .btn,
+  .fc-result-actions .control-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
   }
 }

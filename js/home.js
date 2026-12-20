@@ -69,6 +69,7 @@ async function initHomePage(user) {
           unitName: unit.name,
           sheetId: unit.sheetId,
           isEnglish: !!unit.isEnglish,
+          hasPhrases: !!unit.hasPhrases,
         });
       });
     });
@@ -148,13 +149,17 @@ async function initHomePage(user) {
     card.dataset.subject = unit.subjectName;
     card.dataset.course = unit.courseName;
     card.dataset.searchText = `${unit.subjectName} ${unit.courseName} ${unit.unitName}`.toLowerCase();
-    const quizHref = `quiz.html?subject=${encodeURIComponent(unit.subjectName)}&course=${encodeURIComponent(unit.courseName)}&unit=${encodeURIComponent(unit.unitName)}`;
+    const unitQuery = `subject=${encodeURIComponent(unit.subjectName)}&course=${encodeURIComponent(unit.courseName)}&unit=${encodeURIComponent(unit.unitName)}`;
+    const quizHref = `quiz.html?${unitQuery}`;
+    const flashcardHref = `flashcard.html?${unitQuery}`;
     card.innerHTML = `
       <p class="unit-tag">${escapeHtml(unit.subjectName)} &gt; ${escapeHtml(unit.courseName)}</p>
       <h2>${escapeHtml(unit.unitName)}</h2>
       <div class="deck-actions">
         <a class="btn btn-primary" href="${quizHref}">📝 開始測驗</a>
-        ${unit.isEnglish ? `<a class="btn btn-primary" href="${quizHref}&mode=phrase">🧩 片語測驗</a>` : ''}
+        ${unit.isEnglish && unit.hasPhrases ? `<a class="btn btn-primary" href="${quizHref}&mode=phrase">🧩 片語測驗</a>` : ''}
+        ${unit.isEnglish ? `<a class="btn btn-flashcard" href="${flashcardHref}&type=vocab">🃏 單字快閃卡</a>` : ''}
+        ${unit.isEnglish && unit.hasPhrases ? `<a class="btn btn-flashcard" href="${flashcardHref}&type=phrase">🎴 片語快閃卡</a>` : ''}
         ${
           isAdmin && !unit.isEnglish
             ? `<a class="btn btn-secondary" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(unit.sheetId)}/edit" target="_blank" rel="noopener">✏️ 編輯題庫</a>`
